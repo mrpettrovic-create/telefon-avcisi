@@ -242,27 +242,51 @@ continue
                         models
                     )
 
+                                   for item in items:
+                    title = clean_text(item.get("title", ""))
+                    description = clean_text(
+                        item.get("description", "")
+                    )
+                    link = item.get("url", "").strip()
+
+                    if not link or link in seen_urls:
+                        continue
+
+                    if domain not in link.lower():
+                        continue
+
+                    if not valid_listing_url(link, source):
+                        continue
+
+                    matched = matching_model(
+                        title + " " + description,
+                        models
+                    )
+
                     if not matched:
                         continue
 
                     combined = f"{title} {description}"
-                    combined = title + " " + description
-price = extract_price(combined)
+                    price = extract_price(combined)
 
-                    results.append({
+                    if price is None:
+                        continue
+
+                    if not min_price <= price <= max_price:
+                        continue
+
                     listing = {
-"title": title,
+                        "title": title,
                         "url": link,
-"description": description,
-                        "url": link,
-"city": city,
+                        "description": description,
+                        "city": city,
                         "source": source_name,
-                        "source": source,
                         "model": matched,
-"price": price
-                    })
+                        "price": price
                     }
 
+                    seen_urls.add(link)
+                    results.append(listing)
                     seen_urls.add(link)
 
                     if price is not None:
